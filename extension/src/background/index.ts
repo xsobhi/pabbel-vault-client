@@ -14,6 +14,7 @@ import { forgetData, onDataChange } from "./data";
 import { forgetMasks } from "./masks";
 import { clearIcons, forgetIcons } from "./icons";
 import { forgetTab } from "./frames";
+import { forgetPageUser } from "./page-users";
 import { buildMenus, initMenus } from "./menus";
 import { initRouter } from "./router";
 import { forgetStep } from "./next-step";
@@ -39,7 +40,7 @@ chrome.alarms.onAlarm.addListener((a) => {
 chrome.runtime.onInstalled.addListener(() => buildMenus());
 chrome.runtime.onStartup.addListener(() => buildMenus());
 
-chrome.tabs.onRemoved.addListener((tabId) => { forgetTab(tabId); void forgetTabPending(tabId); void forgetStep(tabId); void forgetCode(tabId); });
+chrome.tabs.onRemoved.addListener((tabId) => { forgetTab(tabId); forgetPageUser(tabId); void forgetTabPending(tabId); void forgetStep(tabId); void forgetCode(tabId); });
 
 onLock(() => {
   forgetData();

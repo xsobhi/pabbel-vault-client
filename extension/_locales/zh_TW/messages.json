@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "自動填入密碼"
+  },
+  "optionsAutoFillHint": {
+    "message": "當登入頁面已顯示需要的帳戶，且該帳戶正是為此網站儲存的，就會填入其密碼。不會送出任何內容。"
   }
 }

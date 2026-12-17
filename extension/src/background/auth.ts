@@ -123,6 +123,7 @@ export async function signOut(tokenUsable = true): Promise<void> {
   for (const fn of signingOutListeners) await fn(tokenUsable).catch(() => {});
   await removeLocal(LOCAL.auth);
   await removeLocal(LOCAL.hasVault);
+  await removeLocal(LOCAL.used);
   await chrome.alarms.clear(REFRESH_ALARM);
   for (const fn of signedOutListeners) fn();
 }

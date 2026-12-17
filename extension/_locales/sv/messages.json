@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Fyll i lösenord automatiskt"
+  },
+  "optionsAutoFillHint": {
+    "message": "När en inloggningssida redan visar vilket konto den vill ha och kontot är sparat för just den här webbplatsen fylls lösenordet i. Inget skickas."
   }
 }

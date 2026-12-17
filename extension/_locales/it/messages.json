@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Compila le password automaticamente"
+  },
+  "optionsAutoFillHint": {
+    "message": "Quando una pagina di accesso mostra già quale account vuole e quell’account è salvato per questo sito esatto, la sua password viene inserita. Non viene inviato nulla."
   }
 }

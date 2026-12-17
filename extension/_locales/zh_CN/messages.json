@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "自动填写密码"
+  },
+  "optionsAutoFillHint": {
+    "message": "当登录页面已显示所需账户，且该账户正是为此网站保存的，就会填入其密码。不会提交任何内容。"
   }
 }

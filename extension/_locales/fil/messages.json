@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Awtomatikong punan ang mga password"
+  },
+  "optionsAutoFillHint": {
+    "message": "Kapag ipinapakita na ng sign-in page kung aling account ang hinihingi nito at naka-save ang account na iyon para sa mismong site na ito, ita-type ang password nito. Walang isusumite."
   }
 }

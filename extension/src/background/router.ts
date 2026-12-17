@@ -35,16 +35,18 @@ function pageHints(msg: { names?: unknown; iconHref?: unknown }): PageHints {
 const NEEDS_VAULT = new Set<ContentRequest["type"]>(["cs:list", "cs:fill"]);
 
 async function content(msg: ContentRequest, sender: chrome.runtime.MessageSender): Promise<unknown> {
-  if (NEEDS_VAULT.has(msg.type)) await ensureUnlocked();
+  const user = "user" in msg && typeof msg.user === "string" ? msg.user : undefined;
+  // A page that names its account is a sign-in in progress: a trusted browser opens for it as for a click.
+  if (NEEDS_VAULT.has(msg.type) || (msg.type === "cs:nextStep" && user)) await ensureUnlocked();
   switch (msg.type) {
     case "cs:hello": return hello(sender, Array.isArray(msg.kinds) ? msg.kinds : []);
     case "cs:focus": return focused(sender);
-    case "cs:list": return list(sender, msg.kind, msg.signup === true);
+    case "cs:list": return list(sender, msg.kind, msg.signup === true, user);
     case "cs:createMask": return newMask(sender, pageHints(msg).names);
     case "cs:fill": return fill(sender, String(msg.id));
     case "cs:generate": return generate(sender);
     case "cs:awaitPassword": return awaitPassword(sender, String(msg.id));
-    case "cs:nextStep": return nextStep(sender);
+    case "cs:nextStep": return nextStep(sender, user);
     case "cs:passwordFilled": return passwordFilled(sender, String(msg.id));
     case "cs:codeStep": return codeStep(sender);
     case "cs:capture": return capture(sender, String(msg.username ?? "").slice(0, 512), String(msg.password ?? "").slice(0, 1024), pageHints(msg));

@@ -51,6 +51,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export const vaultApi = {
   me: () => request<MeResponse>("GET", "/me"),
   vaults: () => request<VaultSummary[]>("GET", "/vaults"),
+  /** Every vault's items in one request (rows carry vaultId). */
+  allItems: () => request<{ items: (ItemRow & { vaultId: string })[] }>("GET", "/items"),
   items: (vaultId: string) => request<{ keyVersion: number; items: ItemRow[] }>("GET", `/vaults/${encodeURIComponent(vaultId)}/items`),
   item: (id: string) => request<ItemRow & { vaultId: string }>("GET", `/items/${encodeURIComponent(id)}`),
   reserveItem: (vaultId: string, type: ItemType) => request<{ id: string }>("POST", `/vaults/${encodeURIComponent(vaultId)}/items`, { type }),

@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Isi kata laluan secara automatik"
+  },
+  "optionsAutoFillHint": {
+    "message": "Apabila halaman log masuk sudah menunjukkan akaun yang dikehendaki dan akaun itu disimpan untuk tapak ini sendiri, kata laluannya ditaip. Tiada apa-apa yang dihantar."
   }
 }

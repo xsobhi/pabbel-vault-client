@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Preencher senhas automaticamente"
+  },
+  "optionsAutoFillHint": {
+    "message": "Quando a página de login já mostra qual conta quer e essa conta está salva para este site exato, a senha é digitada. Nada é enviado."
   }
 }

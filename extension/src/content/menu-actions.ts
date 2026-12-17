@@ -8,7 +8,8 @@ import { t } from "../shared/i18n";
 import type { FieldKind, FillReply, InlineItem, ListReply } from "../shared/messages";
 import { afterPasswordFill } from "./code-step";
 import { fillCode, fillLogin, fillNewPassword, setValue } from "./fill-dom";
-import { closeMenu, menuOpen, showFailed, showLoading, showMenu } from "./menu";
+import { closeMenu, highlightFirst, menuOpen, showFailed, showLoading, showMenu } from "./menu";
+import { pageUser } from "./page-user";
 import { toast } from "./overlay";
 import { pageNames } from "./page-hints";
 import { isSignupEmail } from "./signup";
@@ -21,11 +22,12 @@ const LIST_TIMEOUT_MS = 8000;
 
 let opening = 0;
 
-export async function openFor(field: HTMLInputElement, kind: FieldKind): Promise<void> {
+/** `first`: opened for the account the page names - the keyboard starts on its row, so Enter fills it. */
+export async function openFor(field: HTMLInputElement, kind: FieldKind, first = false): Promise<void> {
   const ticket = ++opening;
   showLoading(field, siteLabel());
   const signup = kind === "login" && isSignupEmail(field);
-  const answer = send<ListReply>({ type: "cs:list", kind, signup }).catch(() => null);
+  const answer = send<ListReply>({ type: "cs:list", kind, signup, user: kind === "otp" ? undefined : pageUser(field) || undefined }).catch(() => null);
   const late = new Promise<null>((r) => setTimeout(() => r(null), LIST_TIMEOUT_MS));
   const reply = await Promise.race([answer, late]);
   if (ticket !== opening || !menuOpen()) return; // closed, or opened again, while it loaded
@@ -38,6 +40,7 @@ export async function openFor(field: HTMLInputElement, kind: FieldKind): Promise
     newMask: () => void newMask(field),
     openPopup: () => { closeMenu(); void send({ type: "cs:openPopup" }).catch(() => {}); },
   });
+  if (first && reply.items.length) highlightFirst();
 }
 
 export async function pick(field: HTMLInputElement, item: InlineItem): Promise<void> {

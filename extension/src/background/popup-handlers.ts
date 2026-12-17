@@ -20,6 +20,8 @@ import { resumePending } from "./save-prompt";
 import { forgetThisBrowser, trustThisBrowser, trustView } from "./trust";
 import { changeVaultPassword } from "./password";
 import { maskState } from "./masks";
+import { pageUserOf } from "./page-users";
+import { usedAt } from "./usage";
 
 async function activeTabUrl(): Promise<{ id?: number; url?: string }> {
   const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
@@ -31,9 +33,10 @@ async function dataView(refresh = false): Promise<DataView> {
   await touch();
   const items = allItems();
   const rows = summaries(items).sort(byPinnedThenName);
-  const page = siteOf((await activeTabUrl()).url);
+  const tab = await activeTabUrl();
+  const page = siteOf(tab.url);
   const site = page?.secure ? page : null;
-  const m = site ? matchesFor(items, site) : null;
+  const m = site ? matchesFor(items, site, { user: pageUserOf(tab.id), used: await usedAt() }) : null;
   return {
     vaults: vaults().map(vaultInfo),
     items: rows,

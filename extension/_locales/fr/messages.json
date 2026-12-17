@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Remplir les mots de passe automatiquement"
+  },
+  "optionsAutoFillHint": {
+    "message": "Quand une page de connexion indique déjà le compte attendu et que ce compte est enregistré pour ce site précis, son mot de passe est saisi. Rien n’est envoyé."
   }
 }

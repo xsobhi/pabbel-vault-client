@@ -5,6 +5,7 @@
  * and only then sends that one document the one item's fields.
  */
 import { bestLogin, bestTotp, loginMatches, matchesFor } from "../shared/match";
+import { usedAt } from "./usage";
 import { frameMayFill } from "../shared/site";
 import { generatePassword } from "../shared/generator";
 import type { Item, LoginData, TotpData } from "../shared/items";
@@ -47,7 +48,7 @@ export async function fillBest(tabId: number, preferFrame?: number): Promise<boo
   if (!target) return false;
   await ensureData();
   const site = frameMayFill(target.frameUrl, target.topUrl)!;
-  const m = matchesFor(allItems(), site);
+  const m = matchesFor(allItems(), site, { user: target.probe.username, used: await usedAt() });
   if (target.probe.kind === "otp") {
     const it = bestTotp(m.totps, target.probe.username);
     return it ? sendCode(tabId, target, it) : false;

@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Vyplňovat hesla automaticky"
+  },
+  "optionsAutoFillHint": {
+    "message": "Když přihlašovací stránka už ukazuje, který účet chce, a ten je uložený přesně pro tento web, jeho heslo se vyplní. Nic se neodešle."
   }
 }

@@ -21,6 +21,8 @@ const TOUCH_EVERY_MS = 30_000;
 /** How long an untouched session key may sit when auto-lock is off. */
 const NO_LOCK_PURGE_MS = 24 * 60 * 60 * 1000;
 let lastWrite = 0;
+/** Bumped by every re-save: a touch that read the key before one must not write that old key back. */
+let saves = 0;
 
 let keys: SessionKeyStore | null = typeof indexedDB === "undefined" ? null : idbSessionKeys;
 /** Tests only: an in-memory stand-in for IndexedDB. */
@@ -41,6 +43,7 @@ export async function persistMasterKey(mk: CryptoKey): Promise<void> {
   const s = store();
   if (!s || !keys || !mk.extractable) return;
   const tab = readRec()?.tab ?? hex(random(16));
+  saves++;
   const sessionKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   const raw = new Uint8Array(await crypto.subtle.exportKey("raw", mk));
   try {
@@ -75,7 +78,8 @@ export function touchStored(): void {
   if (!rec) return;
   lastWrite = now;
   try { s.setItem(KEY, JSON.stringify({ ...rec, at: now })); } catch { /* ignore */ }
-  void keys?.get(rec.tab).then((k) => (k ? keys?.put(rec.tab, { ...k, touched: now }) : undefined)).catch(() => {});
+  const seen = saves;
+  void keys?.get(rec.tab).then((k) => (k && seen === saves ? keys?.put(rec.tab, { ...k, touched: now }) : undefined)).catch(() => {});
 }
 
 export function clearStored(): void {

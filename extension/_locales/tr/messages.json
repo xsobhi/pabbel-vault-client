@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Parolaları otomatik doldur"
+  },
+  "optionsAutoFillHint": {
+    "message": "Bir oturum açma sayfası hangi hesabı istediğini zaten gösteriyorsa ve o hesap tam bu site için kayıtlıysa parolası yazılır. Hiçbir şey gönderilmez."
   }
 }

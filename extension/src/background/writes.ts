@@ -10,6 +10,7 @@
 import { encryptJson } from "@vault/crypto/aead";
 import { aad } from "@vault/crypto/keys";
 import type { VaultSummary } from "../vault-types";
+import { pushHistory } from "@vault/crypto/password-history";
 import { withDefaultName, type Item, type ItemData } from "../shared/items";
 import { vaultApi } from "./api";
 import { dropLocal, ensureData, freshItem, putLocal, vaultById } from "./data";
@@ -21,6 +22,17 @@ const TYPES = new Set(["login", "totp", "note"]);
 function clean(data: ItemData): ItemData {
   if (!data || !TYPES.has(data.t)) throw new Error("unknown item type");
   return withDefaultName(data);
+}
+
+/**
+ * The fresh copy's fields the caller did not send (pinned, history, anything newer clients add) survive the
+ * save, and a changed login password pushes the old one onto `history` (max 10, newest first).
+ */
+export function keepUnknown(data: ItemData, current: ItemData): ItemData {
+  if (data.t !== current.t) return data;
+  const merged = { ...current, ...data } as ItemData;
+  if (merged.t === "login" && current.t === "login") merged.history = pushHistory(current, merged);
+  return merged;
 }
 
 async function target(vaultId: string): Promise<VaultSummary> {
@@ -44,9 +56,9 @@ export async function createItem(vaultId: string, input: ItemData): Promise<Item
 }
 
 export async function updateItem(id: string, vaultId: string, input: ItemData): Promise<Item> {
-  const data = clean(input);
   const current = await freshItem(id);
   if (current.broken) throw new Error("this item cannot be decrypted, so it cannot be edited here");
+  const data = keepUnknown(clean(input), current.data);
   if (current.vaultId !== vaultId) return moveItem(current, vaultId, data);
   const v = await target(vaultId);
   const key = await openVaultKey(v);

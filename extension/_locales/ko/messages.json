@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "비밀번호 자동 입력"
+  },
+  "optionsAutoFillHint": {
+    "message": "로그인 페이지에 이미 원하는 계정이 표시되어 있고 그 계정이 바로 이 사이트용으로 저장되어 있으면 비밀번호를 입력합니다. 제출은 하지 않습니다."
   }
 }

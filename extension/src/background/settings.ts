@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS: Settings = {
   savePrompts: true,
   copyTotp: true,
   typeTotp: true,
+  autoFill: true,
   showIcons: true,
   generator: { ...DEFAULT_GENERATOR },
 };
@@ -40,6 +41,7 @@ function sanitize(s: Settings): Settings {
     savePrompts: s.savePrompts !== false,
     copyTotp: s.copyTotp !== false,
     typeTotp: s.typeTotp !== false,
+    autoFill: s.autoFill !== false,
     showIcons: s.showIcons !== false,
     generator: { length, uppercase: g.uppercase !== false, numbers: g.numbers !== false, symbols: g.symbols !== false },
   };

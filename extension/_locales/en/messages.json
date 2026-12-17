@@ -815,6 +815,14 @@
     "message": "Type 2-step codes automatically",
     "description": "Setting."
   },
+  "optionsAutoFill": {
+    "message": "Fill passwords automatically",
+    "description": "Setting."
+  },
+  "optionsAutoFillHint": {
+    "message": "When a sign-in page already shows which account it wants and that account is saved for this exact site, its password is typed in. Nothing is submitted.",
+    "description": "Setting hint: on a password page that names the account, the matching saved password goes in without a click; never submitted."
+  },
   "optionsTypeTotpHint": {
     "message": "When a sign-in asks for a code after the password, the matching 2-step code is typed in. You still confirm the sign-in yourself.",
     "description": "Setting hint: the code goes in by itself; the person still confirms the sign-in."

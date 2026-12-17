@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Tự động điền mật khẩu"
+  },
+  "optionsAutoFillHint": {
+    "message": "Khi trang đăng nhập đã hiển thị tài khoản cần dùng và tài khoản đó được lưu cho chính trang này, mật khẩu sẽ được điền. Không có gì được gửi đi."
   }
 }

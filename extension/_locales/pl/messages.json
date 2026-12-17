@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Wypełniaj hasła automatycznie"
+  },
+  "optionsAutoFillHint": {
+    "message": "Gdy strona logowania już pokazuje, o które konto chodzi, a to konto jest zapisane dokładnie dla tej witryny, jego hasło zostanie wpisane. Nic nie jest wysyłane."
   }
 }

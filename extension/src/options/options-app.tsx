@@ -19,7 +19,7 @@ export function OptionsApp() {
   useEffect(() => { void api.state(true).then(setSt); void api.settings().then(setS); }, []);
   const patch = async (p: Partial<Settings>) => setS(await api.setSettings(p));
   const shortcuts = () => void chrome.tabs.create({ url: __PV_TARGET__ === "firefox" ? "about:addons" : "chrome://extensions/shortcuts" });
-  const sw = (key: "inlineButton" | "savePrompts" | "copyTotp" | "typeTotp" | "showIcons", title: string, hint: string) => s && (
+  const sw = (key: "inlineButton" | "savePrompts" | "autoFill" | "copyTotp" | "typeTotp" | "showIcons", title: string, hint: string) => s && (
     <label class="opt-row"><span><b>{title}</b><small>{hint}</small></span>
       <input type="checkbox" role="switch" checked={s[key]} onChange={(e) => void patch({ [key]: (e.target as HTMLInputElement).checked })} /></label>
   );
@@ -59,6 +59,7 @@ export function OptionsApp() {
       <section class="opt-card" aria-labelledby="o-autofill">
         <h2 id="o-autofill" class="section"><span>{t("optionsAutofill")}</span></h2>
         {sw("inlineButton", t("optionsInline"), t("optionsInlineHint"))}
+        {sw("autoFill", t("optionsAutoFill"), t("optionsAutoFillHint"))}
         {sw("savePrompts", t("optionsSavePrompts"), t("optionsSavePromptsHint"))}
         {sw("copyTotp", t("optionsCopyTotp"), t("optionsCopyTotpHint"))}
         {sw("typeTotp", t("optionsTypeTotp"), t("optionsTypeTotpHint"))}

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateAesKeyBytes, importAesKey } from "./aead";
 import { hex } from "./bytes";
 import type { SessionKeyRecord, SessionKeyStore } from "./session-idb";
-import { clearStored, persistMasterKey, setSessionKeyStore, setSessionScope, storedMasterKey } from "./session-store";
+import { clearStored, persistMasterKey, setSessionKeyStore, setSessionScope, storedMasterKey, touchStored } from "./session-store";
 
 /** sessionStorage and the IndexedDB key store, in memory - and inspectable. */
 const web = new Map<string, string>();
@@ -32,6 +32,23 @@ async function unlocked() {
 }
 
 describe("web session across a reload (session-store.ts)", () => {
+  it("a touch racing the re-save after a resume never puts the old key back (second reload stays open)", async () => {
+    await unlocked();
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 31_000); // past the touch interval
+    // The touch's IndexedDB read comes back only after the re-save has written the new key.
+    const get = keys.get;
+    let release!: () => void;
+    const held = new Promise<void>((r) => { release = r; });
+    keys.get = (id) => { const read = get(id); return held.then(() => read); };
+    const raw = await generateAesKeyBytes();
+    touchStored(); // session.setUnlocked: touch(), then persistMasterKey()
+    keys.get = get;
+    await persistMasterKey(await importAesKey(raw, true));
+    release();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(hex((await storedMasterKey(LOCK))!)).toBe(hex(raw));
+  });
+
   it("brings the master key back within the lock period", async () => {
     const mk = await unlocked();
     expect(hex((await storedMasterKey(LOCK))!)).toBe(mk);

@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Passwörter automatisch eintragen"
+  },
+  "optionsAutoFillHint": {
+    "message": "Zeigt eine Anmeldeseite bereits, welches Konto sie möchte, und ist es genau für diese Website gespeichert, wird sein Passwort eingetragen. Abgeschickt wird nichts."
   }
 }

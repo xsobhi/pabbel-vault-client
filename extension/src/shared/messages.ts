@@ -32,6 +32,8 @@ export interface Settings {
   copyTotp: boolean;
   /** After a password fill, type the login's 2-step code into the code field that follows (same tab, same site). */
   typeTotp: boolean;
+  /** Type the password in by itself when the page names the account and one login saved for this exact host fits. */
+  autoFill: boolean;
   /** Show website icons in the list (fetched directly from each site). */
   showIcons: boolean;
   generator: Required<GeneratorOptions>;
@@ -89,13 +91,14 @@ export type ContentRequest =
   | { type: "cs:hello"; kinds: FieldKind[] }
   | { type: "cs:focus"; kind: FieldKind; username?: string }
   /** signup: the field is the email box of a sign-up form, where a new email mask is offered. */
-  | { type: "cs:list"; kind: FieldKind; signup?: boolean }
+  /** user: the account the page names (content/page-user.ts), which goes first. */
+  | { type: "cs:list"; kind: FieldKind; signup?: boolean; user?: string }
   | { type: "cs:createMask"; names?: string[] }
   | { type: "cs:fill"; id: string }
   | { type: "cs:generate" }
   | { type: "cs:capture"; username: string; password: string; names?: string[]; iconHref?: string }
   | { type: "cs:awaitPassword"; id: string }
-  | { type: "cs:nextStep" }
+  | { type: "cs:nextStep"; user?: string }
   | { type: "cs:passwordFilled"; id: string }
   | { type: "cs:codeStep" }
   | { type: "cs:pending" }
@@ -109,7 +112,8 @@ export interface ListReply {
   masks?: InlineMask[]; maskOffer?: boolean;
 }
 /** `id` names the login whose password this is (never a secret): the page says when it went in. */
-export type FillReply = { id?: string; username?: string; password?: string; code?: string; codeCopied?: boolean; error?: string };
+/** suggest: the page's account is saved but not for filling unasked - open the dropdown with it first. */
+export type FillReply = { id?: string; username?: string; password?: string; code?: string; codeCopied?: boolean; error?: string; suggest?: boolean };
 
 export interface SaveBarInfo {
   kind: "save" | "update";

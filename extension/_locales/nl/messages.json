@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Wachtwoorden automatisch invullen"
+  },
+  "optionsAutoFillHint": {
+    "message": "Als een inlogpagina al laat zien welk account ze wil en dat account voor precies deze site is opgeslagen, wordt het wachtwoord ingevuld. Er wordt niets verstuurd."
   }
 }

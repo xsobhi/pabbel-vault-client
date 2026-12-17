@@ -9,6 +9,7 @@
  */
 import { classOf, isVisible } from "./fields";
 import { loginContextFor, otpTargetFor, primaryField } from "./forms";
+import { pageUser } from "./page-user";
 
 const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
 
@@ -74,5 +75,5 @@ export function probe(from: HTMLInputElement | null): { kind: "login" | "otp" | 
   const ctx = loginContextFor(start);
   if (!ctx) return { kind: "none" };
   if (ctx.newPasswords.includes(start)) return { kind: "new", username: ctx.username?.value };
-  return { kind: "login", username: ctx.username?.value || undefined };
+  return { kind: "login", username: ctx.username?.value || pageUser(start) || undefined };
 }

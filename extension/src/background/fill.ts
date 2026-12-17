@@ -22,6 +22,8 @@ import { getSettings } from "./settings";
 import { recordRead } from "./writes";
 import { writeClipboard } from "./clipboard";
 import { createMaskFor, masksForSite } from "./masks";
+import { noteUsed, usedAt } from "./usage";
+import { notePageUser } from "./page-users";
 import type { NewMaskReply } from "../shared/masks";
 
 export const senderSite = (s: chrome.runtime.MessageSender): SiteInfo | null => frameMayFill(s.url, s.tab?.url);
@@ -51,13 +53,13 @@ export async function focused(sender: chrome.runtime.MessageSender): Promise<voi
  * secret. A sign-up form's email box also gets this site's email masks and the
  * offer of a new one - unless the masks cannot be read, then no offer at all.
  */
-export async function list(sender: chrome.runtime.MessageSender, kind: FieldKind, signup = false): Promise<ListReply> {
+export async function list(sender: chrome.runtime.MessageSender, kind: FieldKind, signup = false, pageUser?: string): Promise<ListReply> {
   const site = senderSite(sender);
   const empty: ListReply = { allowed: !!site, signedIn: !!(await account()), locked: true, items: [], generate: kind === "new" };
   if (!site || !empty.signedIn || !(await getKeys())) return empty;
   const [, masks] = await Promise.all([readyData(), signup ? masksForSite(site) : null]);
   await touch();
-  const m = matchesFor(allItems(), site);
+  const m = matchesFor(allItems(), site, { user: notePageUser(sender, pageUser), used: await usedAt() });
   const rows = kind === "otp" ? m.totps : m.logins;
   return { ...empty, locked: false, items: rows.map(inline), ...(masks ? { masks, maskOffer: true } : {}) };
 }
@@ -81,6 +83,7 @@ export async function codeOf(d: TotpData): Promise<string> {
  */
 export async function loginReply(it: Item, m: SiteMatches): Promise<FillReply> {
   recordRead(it.id, "autofill");
+  void noteUsed(it.id);
   const d = it.data as LoginData;
   const code = bestTotp(m.totps, d.username);
   let codeCopied = false;
@@ -103,6 +106,7 @@ export async function fill(sender: chrome.runtime.MessageSender, id: string): Pr
   if (it.data.t === "login" && m.logins.some((l) => l.id === id)) return loginReply(it, m);
   if (it.data.t === "totp" && m.totps.some((t) => t.id === id)) {
     recordRead(id, "code");
+    void noteUsed(id);
     return { code: await codeOf(it.data) };
   }
   return { error: "not-for-this-site" };

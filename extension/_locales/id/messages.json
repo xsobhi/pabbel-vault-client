@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Isi kata sandi secara otomatis"
+  },
+  "optionsAutoFillHint": {
+    "message": "Saat halaman masuk sudah menampilkan akun yang diminta dan akun itu tersimpan untuk situs ini persis, kata sandinya diketikkan. Tidak ada yang dikirim."
   }
 }

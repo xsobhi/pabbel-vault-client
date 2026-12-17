@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Completează parolele automat"
+  },
+  "optionsAutoFillHint": {
+    "message": "Când o pagină de conectare arată deja ce cont vrea și acel cont este salvat exact pentru acest site, parola lui este introdusă. Nu se trimite nimic."
   }
 }

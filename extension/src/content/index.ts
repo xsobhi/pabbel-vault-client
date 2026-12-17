@@ -12,7 +12,7 @@ import { deepActive, isInput } from "./fields";
 import { kindOf, kindsOnPage, otpTargetFor } from "./forms";
 import { closeMenu, menuKey, menuOpen, repositionMenu } from "./menu";
 import { hostElement } from "./overlay";
-import { offerNextStep } from "./page-hints";
+import { offerNextStep, takeSuggestion } from "./auto-fill";
 import { offerCode } from "./code-step";
 import { openFor } from "./menu-actions";
 import { installPushHandler } from "./push";
@@ -46,6 +46,7 @@ function onFocus(el: Element | null): void {
     closeNativeList(el);
     void openFor(el, kind);
   }, boxes && boxes.length > 1 ? boxes[boxes.length - 1] : undefined);
+  if (kind === "login" && takeSuggestion(el)) void openFor(el, kind, true);
 }
 
 /**

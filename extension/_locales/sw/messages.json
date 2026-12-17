@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Jaza manenosiri kiotomatiki"
+  },
+  "optionsAutoFillHint": {
+    "message": "Ukurasa wa kuingia ukishaonyesha akaunti unayoitaka na akaunti hiyo imehifadhiwa kwa tovuti hii hasa, nenosiri lake huandikwa. Hakuna kinachotumwa."
   }
 }

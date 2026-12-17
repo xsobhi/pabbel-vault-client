@@ -127,6 +127,13 @@ export function menuKey(e: KeyboardEvent): boolean {
   return false;
 }
 
+/** The keyboard on the first row, as if ArrowDown was pressed once. */
+export function highlightFirst(): void {
+  if (!rows.length) return;
+  active = 0;
+  rows.forEach((r, i) => r.setAttribute("aria-selected", String(i === 0)));
+}
+
 export function repositionMenu(field: HTMLInputElement): void {
   if (menu) placeBelow(menu, field.getBoundingClientRect(), WIDTH, menu.dir === "rtl");
 }

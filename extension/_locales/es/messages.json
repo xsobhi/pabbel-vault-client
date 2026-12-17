@@ -934,5 +934,11 @@
         "example": "60"
       }
     }
+  },
+  "optionsAutoFill": {
+    "message": "Rellenar contraseñas automáticamente"
+  },
+  "optionsAutoFillHint": {
+    "message": "Cuando una página de inicio de sesión ya muestra qué cuenta quiere y esa cuenta está guardada para ese sitio exacto, se escribe su contraseña. No se envía nada."
   }
 }

@@ -36,24 +36,25 @@ export async function decryptRow(v: VaultSummary, row: ItemRow): Promise<Item> {
   }
 }
 
+/** Every vault in parallel: its key opened, then its rows decrypted together. */
 async function index(s: Snapshot): Promise<void> {
   const next = new Map<string, Item>();
-  for (const v of s.vaults) {
+  const opened = await Promise.all(s.vaults.map(async (v) => {
     // A team whose key was refused (signed team keys) lists nothing: the popup names it instead (pins.ts refusedTeams).
-    if (v.kind === "team" && !(await openVaultKey(v).then(() => true, (e) => !(e instanceof TeamKeyError)))) continue;
-    for (const row of s.rows[v.id] ?? []) {
-      if (!row.ciphertext) continue; // a reserved id whose bytes never arrived
-      next.set(row.id, await decryptRow(v, row));
-    }
-  }
+    if (v.kind === "team" && !(await openVaultKey(v).then(() => true, (e) => !(e instanceof TeamKeyError)))) return [];
+    return Promise.all((s.rows[v.id] ?? []).filter((row) => row.ciphertext).map((row) => decryptRow(v, row)));
+  }));
+  for (const it of opened.flat()) next.set(it.id, it);
   items = next;
   snapshot = s;
 }
 
+/** Two requests whatever the number of vaults: the list and every row. */
 async function fetchAll(userId: number): Promise<Snapshot> {
-  const vaults = await vaultApi.vaults();
+  const [vaults, { items: all }] = await Promise.all([vaultApi.vaults(), vaultApi.allItems()]);
   const rows: Record<string, ItemRow[]> = {};
-  await Promise.all(vaults.map(async (v) => { rows[v.id] = (await vaultApi.items(v.id)).items; }));
+  for (const v of vaults) rows[v.id] = [];
+  for (const row of all) rows[row.vaultId]?.push(row);
   return { userId, at: Date.now(), vaults, rows };
 }
 

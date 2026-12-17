@@ -18,6 +18,8 @@ export const LOCAL = {
   never: "pv.never",
   hasVault: "pv.hasVault",
   icons: "pv.icons",
+  /** When each item was last filled here (opaque ids and times only), to rank matches. */
+  used: "pv.used",
   /** Only where an earlier build kept the trust record; moved out on startup (trust-store.ts). */
   trust: "pv.trust",
   trustEnded: "pv.trustEnded",
