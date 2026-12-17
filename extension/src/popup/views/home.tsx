@@ -3,12 +3,12 @@
  * top of it. Data comes from the worker already decrypted (names only for
  * the list); secrets are fetched per item when one is opened or copied.
  */
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { DataView, StateView } from "../../shared/messages";
 import { t } from "../../shared/i18n";
 import { api } from "../api";
 import { toast } from "../components/toast";
-import { List } from "./list";
+import { List, type ListPlace } from "./list";
 import { ItemView } from "./item-view";
 import { ItemEdit } from "./item-edit";
 import { Generator } from "./generator";
@@ -19,6 +19,8 @@ export function Home({ state, onState }: { state: StateView; onState: (s: StateV
   const [data, setData] = useState<DataView | null>(null);
   const [route, setRoute] = useState<Route>({ name: "list" });
   const [loading, setLoading] = useState(false);
+  // The list unmounts while an item is open; its search, vault and scroll wait here for Back.
+  const place = useRef<ListPlace>({ q: "", scope: "all", top: 0 }).current;
 
   async function load(refresh = false) {
     setLoading(true);
@@ -43,7 +45,7 @@ export function Home({ state, onState }: { state: StateView; onState: (s: StateV
   if (route.name === "view") return <ItemView id={route.id} data={data} onBack={back} onEdit={() => setRoute({ name: "edit", id: route.id })} />;
   if (route.name === "edit") return <ItemEdit id={route.id} data={data} site={data?.site ?? null} onDone={back} />;
   if (route.name === "generator") return <Generator onBack={back} />;
-  const list = <List state={state} data={data} loading={loading} onRoute={setRoute} onState={onState} onRefresh={() => load(true)} />;
+  const list = <List state={state} data={data} loading={loading} onRoute={setRoute} onState={onState} onRefresh={() => load(true)} place={place} />;
   // A team whose shared key failed a check: say so, and send them to the web vault, which says why.
   if (!data?.refused?.length) return list;
   return <>{data.refused.map((name) => <p key={name} class="error refused" role="alert">{t("teamRefused", name)}</p>)}{list}</>;

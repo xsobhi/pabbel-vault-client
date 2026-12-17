@@ -2,7 +2,7 @@
  * Search, vault scope, then "For this site" above everything else. Pinned
  * items lead each section (the worker sorts: pinned, then by name).
  */
-import { useMemo, useState } from "preact/hooks";
+import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../../shared/i18n";
 import type { DataView, StateView } from "../../shared/messages";
 import type { ItemSummary } from "../../shared/items";
@@ -15,11 +15,18 @@ import type { Route } from "./home";
 const matchesQuery = (it: ItemSummary, q: string) =>
   !q || `${it.name} ${it.subtitle} ${it.url}`.toLowerCase().includes(q);
 
-export function List({ state, data, loading, onRoute, onState, onRefresh }: {
-  state: StateView; data: DataView | null; loading: boolean; onRoute: (r: Route) => void; onState: (s: StateView) => void; onRefresh: () => void;
+/** What the list looked like when an item was opened: Back returns to the same search, vault and scroll. */
+export interface ListPlace { q: string; scope: string; top: number }
+
+export function List({ state, data, loading, onRoute, onState, onRefresh, place }: {
+  state: StateView; data: DataView | null; loading: boolean; onRoute: (r: Route) => void; onState: (s: StateView) => void; onRefresh: () => void; place: ListPlace;
 }) {
-  const [q, setQ] = useState("");
-  const [scope, setScope] = useState<string>("all");
+  const [q, setQRaw] = useState(place.q);
+  const [scope, setScopeRaw] = useState<string>(place.scope);
+  const setQ = (v: string) => { place.q = v; place.top = 0; setQRaw(v); };
+  const setScope = (v: string) => { place.scope = v; place.top = 0; setScopeRaw(v); };
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { if (scroller.current) scroller.current.scrollTop = place.top; }, [data]);
   const query = q.trim().toLowerCase();
   const items = useMemo(
     () => (data?.items ?? []).filter((i) => (scope === "all" || i.vaultId === scope) && matchesQuery(i, query)),
@@ -52,7 +59,7 @@ export function List({ state, data, loading, onRoute, onState, onRefresh }: {
           ))}
         </nav>
       )}
-      <div class={`list ${loading && !data ? "is-loading" : ""}`}>
+      <div ref={scroller} onScroll={(e) => { place.top = (e.target as HTMLDivElement).scrollTop; }} class={`list ${loading && !data ? "is-loading" : ""}`}>
         {!data && <div class="skeleton" aria-busy="true"><span /><span /><span /></div>}
         {data && data.site && !query && (
           <section aria-labelledby="sec-here">
